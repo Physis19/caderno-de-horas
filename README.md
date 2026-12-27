@@ -22,6 +22,13 @@ Não tem conta, servidor nem telemetria: os dados ficam em um arquivo SQLite no 
 
 No GNOME, o ícone da barra pode precisar da extensão AppIndicator. A detecção de inatividade no Linux foi feita para X11; em Wayland, só a suspensão do computador é percebida com segurança.
 
+## Baixar
+
+Os instaladores ficam na [página de versões](https://github.com/Physis19/caderno-de-horas/releases/latest):
+
+- **Windows:** o arquivo `.exe`. Ele não tem assinatura digital, então o sistema pode avisar que o editor é desconhecido.
+- **Debian, Ubuntu e derivados:** o arquivo `.deb`.
+
 ## Desenvolvimento
 
 Requer Node.js 24, Rust e os [pré-requisitos do Tauri](https://tauri.app/start/prerequisites/) para o seu sistema. No Linux, também `libxss-dev`.
@@ -49,4 +56,4 @@ Commits e branches seguem Conventional Commits: veja [como contribuir](CONTRIBUT
 
 ## Licença
 
-Código sob a [licença MIT](LICENSE). A fonte Newsreader usa a [SIL Open Font License 1.1](public/licencas/Newsreader-OFL.txt).
+Código sob a [licença MIT](LICENSE). A fonte Newsreader usa a [SIL Open Font License 1.1](public/licencas/Newsreader-OFL.txt). As bibliotecas incluídas no app e suas licenças estão em [LICENCAS-DE-TERCEIROS.txt](LICENCAS-DE-TERCEIROS.txt).

@@ -61,3 +61,14 @@ Para mudar o número, a partir da raiz do projeto:
 2. Ponha o mesmo número em `version`, no `src-tauri/Cargo.toml`.
 3. Rode `cargo check` dentro de `src-tauri`, para atualizar o `Cargo.lock`.
 4. Faça o commit dos quatro arquivos: `chore: prepara a versão 0.2.0`.
+
+Para publicar, depois desses passos:
+
+1. Escreva as notas em `docs/versoes/0.2.0.md`. Elas viram o texto da release.
+2. Com tudo na `main` e o CI verde, crie e envie a tag: `git tag v0.2.0` e `git push origin v0.2.0`.
+
+O GitHub Actions compila, testa e publica a release com os instaladores.
+
+## Dependências
+
+Ao mudar dependências do npm ou do Cargo, rode `node ferramentas/licencas.mjs` e inclua o `LICENCAS-DE-TERCEIROS.txt` no commit. O CI recusa o arquivo desatualizado.
