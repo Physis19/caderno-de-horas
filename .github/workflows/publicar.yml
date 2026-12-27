@@ -1,0 +1,48 @@
+name: Publicar
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  versao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confere a tag, os números de versão e as notas
+        run: |
+          versao="${GITHUB_REF_NAME#v}"
+          test "$(jq -r .version package.json)" = "$versao"
+          grep -qx "version = \"$versao\"" src-tauri/Cargo.toml
+          test -s "docs/versoes/$versao.md"
+
+  compilar:
+    needs: versao
+    uses: ./.github/workflows/verificar.yml
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: instaladores
+          merge-multiple: true
+      - name: Cria a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao="${GITHUB_REF_NAME#v}"
+          mkdir pronto
+          # O AppImage fica de fora: leva bibliotecas do sistema com licenças próprias.
+          find instaladores -name '*.deb' -exec cp {} "pronto/caderno-de-horas_${versao}_linux_amd64.deb" \;
+          find instaladores -name '*-setup.exe' -exec cp {} "pronto/caderno-de-horas_${versao}_windows_x64.exe" \;
+          test "$(ls pronto | wc -l)" = 2
+          gh release create "$GITHUB_REF_NAME" pronto/* --verify-tag \
+            --title "Caderno de horas $versao" --notes-file "docs/versoes/$versao.md"
