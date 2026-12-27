@@ -40,3 +40,24 @@ tipo/descricao-curta
 ```
 
 Exemplos: `feat/meta-semanal`, `fix/icone-invisivel`, `docs/prints-no-readme`. A exceção é `main`, a principal.
+
+## Versões
+
+O app segue o [SemVer](https://semver.org/lang/pt-BR/) (`maior.menor.correção`), pensando em quem usa e nos dados guardados:
+
+| Mudança | Commit | Versão |
+|---|---|---|
+| Correção | `fix`, `perf` | 0.1.0 → 0.1.1 |
+| Recurso novo | `feat` | 0.1.0 → 0.2.0 |
+| Incompatível, como dados que a versão antiga não lê | `!` | 0.1.0 → 0.2.0 (a partir da 1.0.0, sobe o maior: 2.0.0) |
+| Só os outros tipos | `docs`, `test`, `ci`… | não muda |
+
+- A versão só sobe ao publicar, não a cada commit. Vale a maior mudança desde a última publicação.
+- Cada publicação ganha uma tag com `v` na frente, como `v0.1.0`.
+
+Para mudar o número, a partir da raiz do projeto:
+
+1. Rode `npm version 0.2.0 --no-git-tag-version`, que atualiza `package.json` e `package-lock.json`. O `tauri.conf.json` lê a versão do `package.json`.
+2. Ponha o mesmo número em `version`, no `src-tauri/Cargo.toml`.
+3. Rode `cargo check` dentro de `src-tauri`, para atualizar o `Cargo.lock`.
+4. Faça o commit dos quatro arquivos: `chore: prepara a versão 0.2.0`.
