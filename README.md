@@ -2,6 +2,10 @@
 
 Um registro de horas de estudo por disciplina: minimalista, aconchegante e offline. Para Linux e Windows.
 
+| Papel | Abajur, durante uma sessão |
+|---|---|
+| ![Tela principal no tema papel: total de horas da disciplina e quadradinhos com o estudo por dia](docs/imagens/papel.png) | ![Sessão em andamento no tema abajur: só a luminária acesa, o cronômetro e os botões](docs/imagens/abajur.png) |
+
 > Primeira versão em testes.
 
 ## O que faz
