@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caderno de horas</title>
+<meta name="claude:search" content="Protótipo de um cronômetro de estudos que soma as horas de cada disciplina. A pessoa inicia, pausa e conclui sessões, lança tempo à mão, corrige registros e arquiva disciplinas. Visual de papel e tinta, com uma luminária que se clica para passar ao modo noturno de abajur. Também: study timer, registro de horas de estudo, time tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3ecdc;--sheet:#fbf6ea;--ink:#22304a;--soft:#5d6472;--line:#d3c9b4;--btn:#22304a;--on:#fbf6ea;--shade:#22304a;--bulb:#fbf6ea;--cell:34,48,74;--glow:0}
+:root[data-mode=night]{color-scheme:dark;--bg:#211712;--sheet:#30221a;--ink:#f6e3c5;--soft:#c0a688;--line:#4b382b;--btn:#efb765;--on:#2a1b10;--shade:#a8623c;--bulb:#ffe6ae;--cell:239,183,101;--glow:.5}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Newsreader,Georgia,serif;overflow-x:clip;transition:background .6s,color .6s}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0 14px;min-height:44px;border-radius:8px;cursor:pointer}
+button:hover{background:rgba(var(--cell),.1)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fill{background:var(--btn);color:var(--on);padding:0 30px;min-height:52px;border-radius:26px;font-size:19px}
+.fill:hover{background:var(--btn);filter:brightness(1.12)}
+#light{position:fixed;left:50%;top:110px;width:min(1100px,160vw);height:820px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse 50% 62% at 50% 0,rgba(255,190,100,.55),rgba(240,150,70,.2) 45%,transparent 100%);opacity:var(--glow);transition:opacity 2.5s;clip-path:polygon(calc(50% - 56px) 0,calc(50% + 56px) 0,100% 100%,0 100%)}
+#halo{position:fixed;left:50%;top:-190px;width:620px;height:620px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(circle,rgba(255,180,95,.3),transparent 68%);opacity:var(--glow);transition:opacity 2.5s}
+#app{position:relative;min-height:100%;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:0 16px 20px}
+#lamp{padding:0;height:158px;width:170px;border-radius:0 0 40px 40px}
+#lamp:hover{background:none}#lamp:hover .pull{transform:translateY(5px)}
+#lamp svg{display:block;width:170px;height:158px}
+.pull{transition:transform .2s}
+#lamp path,#lamp line,#lamp circle{transition:fill .6s,stroke .6s}
+main{align-self:center;text-align:center;padding:12px 0 28px;width:100%}
+h1{margin:0;font-weight:400;font-size:26px;line-height:1.2}
+#name{font-size:inherit;max-width:100%;overflow-wrap:anywhere}
+#name svg{width:13px;margin-left:9px}
+#total{font-size:clamp(68px,15vw,136px);font-weight:300;line-height:1.05;letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums;margin:4px 0 6px}
+#total small{font-size:.38em;letter-spacing:0;margin:0 .22em 0 .06em;color:var(--soft)}
+#total small:last-child{margin-right:0}
+#sub{margin:0 0 26px;color:var(--soft);min-height:26px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+footer{width:100%;max-width:640px;text-align:center}
+#days{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:max-content;margin:auto}
+#days i{width:clamp(12px,2.6vw,16px);aspect-ratio:1;border-radius:3px;background:rgba(var(--cell),var(--a))}
+#days i:hover{outline:1.5px solid var(--ink)}
+#days .off{visibility:hidden}
+#day{margin:10px 0 8px;color:var(--soft);font-size:15px;min-height:23px}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+.run footer{visibility:hidden;opacity:0}
+footer{transition:opacity .6s}
+.run #name{pointer-events:none}.run #name svg{display:none}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);width:min(480px,calc(100vw - 32px));max-height:min(640px,86vh);padding:24px;overflow-y:auto}
+dialog::backdrop{background:rgba(25,16,10,.45)}
+h2{font-size:25px;font-weight:500;line-height:1.15;margin:0 0 14px}
+h3{font-size:16px;font-weight:500;color:var(--soft);margin:20px 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:4px 0}
+li>:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+li button{padding:0 9px}
+li .pick{padding:8px 9px;margin-left:-9px}
+li b{font-weight:600}
+.t{color:var(--soft);white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+label{display:block;margin-bottom:14px;flex:1}
+input{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg)}
+.pair{display:flex;gap:12px}
+.end{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px}
+.end .fill{min-height:44px;font-size:17px;padding:0 22px}
+.err{color:var(--ink);font-weight:600;margin:0}
+#toast{position:fixed;z-index:9;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:6px}
+#toast span{padding:9px 12px 9px 0}
+#toast button{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){li{flex-wrap:wrap}li>:first-child{flex:1 0 100%}li .t{margin-right:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="halo"></div><div id="light"></div>
+<div id="app">
+  <button id="lamp" aria-label="Acender o abajur" title="Clique na luminária">
+    <svg viewBox="0 0 170 158" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="85" y1="0" x2="85" y2="42" stroke="var(--ink)" stroke-width="2"/>
+      <g class="pull"><line x1="112" y1="108" x2="112" y2="142" stroke="var(--ink)" stroke-width="1.5"/><circle cx="112" cy="146" r="4" fill="var(--ink)"/></g>
+      <path d="M69 110a16 16 0 0 0 32 0z" fill="var(--bulb)" stroke="var(--ink)" stroke-width="2"/>
+      <path d="M76 42h18v11c24 5 43 25 48 57H28c5-32 24-52 48-57z" fill="var(--shade)"/>
+      <path d="M70 60C52 68 43 83 39 102M80 62c-13 8-20 22-23 40" stroke="var(--bg)" stroke-width="1.8" opacity=".55"/>
+    </svg>
+  </button>
+  <main>
+    <h1><button id="name"></button></h1>
+    <div id="total" role="timer"></div>
+    <p id="sub"></p>
+    <div class="row">
+      <button id="go" class="fill"></button>
+      <button id="stop">Concluir sessão</button>
+    </div>
+  </main>
+  <footer>
+    <div id="days" role="img"></div>
+    <p id="day" aria-live="polite"></p>
+    <div class="row">
+      <button id="add">Lançar tempo</button>
+      <button id="list">Ver sessões</button>
+      <button id="copy">Copiar dados</button>
+    </div>
+    <p class="note" id="sample">Protótipo com dados de exemplo. <button id="zero">Começar do zero</button></p>
+  </footer>
+</div>
+
+<dialog id="dSub" aria-labelledby="tSub">
+  <h2 id="tSub">Disciplinas</h2>
+  <ul id="subs"></ul>
+  <div id="arch"><h3>Arquivadas</h3><ul id="olds"></ul></div>
+  <form id="fSub" style="margin-top:22px">
+    <label><span id="lSub">Nova disciplina</span><input id="iSub" maxlength="60" autocomplete="off" required></label>
+    <div class="end"><button type="button" data-close>Fechar</button><button class="fill" id="bSub">Adicionar</button></div>
+  </form>
+</dialog>
+<dialog id="dList" aria-labelledby="tList">
+  <h2 id="tList">Sessões</h2><ul id="ses"></ul>
+  <div class="end"><button data-close>Fechar</button></div>
+</dialog>
+<dialog id="dAdd" aria-labelledby="tAdd">
+  <h2 id="tAdd"></h2>
+  <form id="fAdd" novalidate>
+    <label>Dia<input id="iDay" type="date"></label>
+    <div class="pair"><label>Horas<input id="iH" type="number" min="0" max="23" inputmode="numeric"></label><label>Minutos<input id="iM" type="number" min="0" max="59" inputmode="numeric"></label></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="end"><button type="button" data-close>Cancelar</button><button class="fill">Salvar</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button>Desfazer</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='caderno-horas-1',root=document.documentElement;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=s=>{const m=Math.floor(s/60),h=Math.floor(m/60);return s>0&&m<1?'menos de 1min':h?h+'h '+pad(m%60)+'min':m+'min'};
+const dayName=k=>new Date(k+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+
+// sessions: {id, sub, day:'AAAA-MM-DD', secs}. live: {sub, day, acc (ms), since (ms ou null)}
+function example(){
+  const mins=[50,75,90,40,110,60,80,130,45,70],gaps=[2,3,1,4,2,5,3,2,1,6],ses=[];
+  let d=1;
+  for(let i=0;i<34;i++){ses.push({id:'e'+i,sub:'a',day:iso(ago(d)),secs:(i<33?mins[i%10]:65)*60});d+=gaps[i%10]}
+  for(let i=0;i<46;i++)ses.push({id:'f'+i,sub:'b',day:iso(ago(150+i*2)),secs:80*60});
+  return{subs:[{id:'a',name:'Metodologia Científica'},{id:'b',name:'Estatística',old:true}],ses,cur:'a',live:null,sample:true};
+}
+let S,mode,editing=null,renaming=null,before=null,timer;
+try{S=JSON.parse(localStorage.getItem(KEY));mode=localStorage.getItem(KEY+'-mode')}catch(e){}
+S=S||example();
+mode=mode||'paper';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const sum=(id,f=()=>true)=>S.ses.reduce((t,s)=>t+(s.sub===id&&f(s)?s.secs:0),0);
+const liveSecs=()=>S.live?Math.floor((S.live.acc+(S.live.since?Date.now()-S.live.since:0))/1000):0;
+
+function toast(text,undo){
+  before=undo||null;const t=$('toast');
+  (document.querySelector('dialog[open]')||document.body).append(t);
+  t.firstChild.textContent=text;t.lastChild.hidden=!undo;t.hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,7000);
+}
+// aplica uma mudança que pode ser desfeita
+function change(text,fn){const old=JSON.stringify(S);fn();save();draw();toast(text,old)}
+
+function light(){
+  root.dataset.mode=mode;
+  $('lamp').setAttribute('aria-label',mode==='night'?'Apagar o abajur':'Acender o abajur');
+  // a luz sobe ao começar e chega ao máximo com 50 minutos de sessão
+  if(mode==='night'&&S.live)root.style.setProperty('--glow',Math.min(1,.68+.32*liveSecs()/3000).toFixed(3));
+  else root.style.removeProperty('--glow');
+}
+function tick(){
+  if(!S.live)return;
+  const s=liveSecs(),h=Math.floor(s/3600);
+  $('total').textContent=(h?h+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+  light();
+}
+function draw(){
+  const sub=S.subs.find(s=>s.id===S.cur),run=!!S.live;
+  document.body.classList.toggle('run',run);
+  $('name').innerHTML=esc(sub?sub.name:'Escolher disciplina')+'<svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg>';
+  $('stop').hidden=!run;$('sample').hidden=!S.sample;
+  $('add').disabled=$('list').disabled=!sub;
+  if(run){
+    $('go').textContent=S.live.since?'Pausar':'Continuar';
+    $('sub').textContent=S.live.since?'':'Em pausa';
+    tick();
+  }else{
+    const t=sum(S.cur),m=Math.floor(t/60);
+    $('total').innerHTML=Math.floor(m/60)+'<small>h</small>'+pad(m%60)+'<small>min</small>';
+    const w=new Date(),from=iso(ago(w.getDay())),wk=sum(S.cur,s=>s.day>=from);
+    $('sub').textContent=!sub?'Crie uma disciplina para começar.':wk?fmt(wk)+' nesta semana':t?'Nenhuma sessão nesta semana ainda':'A primeira sessão começa aqui.';
+    $('go').textContent='Começar a estudar';
+  }
+  light();
+  const by={};S.ses.forEach(s=>{if(s.sub===S.cur)by[s.day]=(by[s.day]||0)+s.secs});
+  const n=17*7,wd=new Date().getDay();let out='';
+  for(let i=0;i<n;i++){
+    const back=n-7+wd-i;
+    if(back<0){out+='<i class="off"></i>';continue}
+    const k=iso(ago(back)),x=(by[k]||0)/60;
+    out+=`<i data-k="${k}" data-s="${by[k]||0}" style="--a:${x<=0?.09:x<45?.3:x<75?.5:x<110?.72:1}"></i>`;
+  }
+  $('days').innerHTML=out;$('days').setAttribute('aria-label','Estudo por dia nas últimas 17 semanas');
+  $('day').textContent='Últimas 17 semanas';
+}
+function drawSubs(){
+  const row=s=>`<li><button class="pick" data-a="pick" data-id="${esc(s.id)}">${s.id===S.cur?'<b>'+esc(s.name)+'</b>':esc(s.name)}</button><span class="t">${fmt(sum(s.id))}</span><button data-a="ren" data-id="${esc(s.id)}">Renomear</button><button data-a="arc" data-id="${esc(s.id)}">Arquivar</button></li>`;
+  const old=s=>`<li><span>${esc(s.name)}</span><span class="t">${fmt(sum(s.id))}</span><button data-a="arc" data-id="${esc(s.id)}">Reabrir</button></li>`;
+  $('subs').innerHTML=S.subs.filter(s=>!s.old).map(row).join('');
+  const o=S.subs.filter(s=>s.old);$('olds').innerHTML=o.map(old).join('');$('arch').hidden=!o.length;
+  const r=S.subs.find(s=>s.id===renaming);
+  $('lSub').textContent=r?'Novo nome':'Nova disciplina';$('bSub').textContent=r?'Salvar nome':'Adicionar';$('iSub').value=r?r.name:'';
+}
+function drawList(){
+  const a=S.ses.filter(s=>s.sub===S.cur).sort((x,y)=>y.day<x.day?-1:y.day>x.day?1:0);
+  $('ses').innerHTML=a.map(s=>`<li><span>${esc(new Date(s.day+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}))}</span><span class="t">${fmt(s.secs)}</span><button data-a="edit" data-id="${esc(s.id)}">Corrigir</button><button data-a="del" data-id="${esc(s.id)}">Excluir</button></li>`).join('')||'<li><span>Nenhuma sessão registrada.</span></li>';
+}
+function openAdd(s){
+  editing=s?s.id:null;$('tAdd').textContent=s?'Corrigir sessão':'Lançar tempo';
+  $('iDay').max=iso(new Date());$('iDay').value=s?s.day:iso(new Date());
+  const m=s?Math.floor(s.secs/60):0;$('iH').value=s?Math.floor(m/60):'';$('iM').value=s?m%60:'';
+  $('err').textContent='';$('dList').close();$('dAdd').showModal();$(s?'iM':'iH').focus();
+}
+const openSubs=()=>{renaming=null;drawSubs();$('dSub').showModal()};
+
+$('lamp').onclick=()=>{mode=mode==='night'?'paper':'night';try{localStorage.setItem(KEY+'-mode',mode)}catch(e){}light()};
+$('name').onclick=openSubs;
+$('go').onclick=()=>{
+  if(!S.subs.some(s=>s.id===S.cur))return openSubs();
+  const now=Date.now();
+  if(!S.live)S.live={sub:S.cur,day:iso(new Date()),acc:0,since:now};
+  else if(S.live.since){S.live.acc+=now-S.live.since;S.live.since=null}
+  else S.live.since=now;
+  $('toast').hidden=true;save();draw();
+};
+$('stop').onclick=()=>{
+  const s=liveSecs(),l=S.live;
+  if(s<1){S.live=null;save();return draw()}
+  if(l.since){l.acc+=Date.now()-l.since;l.since=null} // desfazer volta à sessão em pausa
+  change('Sessão registrada: '+fmt(s),()=>{S.live=null;S.ses.push({id:uid(),sub:l.sub,day:l.day,secs:s})});
+};
+$('add').onclick=()=>openAdd();
+$('list').onclick=()=>{drawList();$('dList').showModal()};
+$('copy').onclick=async()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"',nm=Object.fromEntries(S.subs.map(s=>[s.id,s.name]));
+  const csv='disciplina,dia,minutos\n'+S.ses.map(s=>[q(nm[s.sub]),s.day,Math.round(s.secs/60)].join()).join('\n');
+  try{await navigator.clipboard.writeText(csv);toast('Dados copiados. Cole em uma planilha.')}catch(e){toast('O navegador não permitiu copiar.')}
+};
+$('zero').onclick=()=>change('Exemplo removido.',()=>{S={subs:[],ses:[],cur:null,live:null,sample:false}});
+$('toast').lastChild.onclick=()=>{
+  if(before){S=JSON.parse(before);before=null;save();draw();drawSubs();drawList()}
+  $('toast').hidden=true;
+};
+$('days').onpointerover=$('days').onclick=e=>{const c=e.target.dataset;if(c.k)$('day').textContent=dayName(c.k)+': '+(+c.s?fmt(+c.s):'sem estudo')};
+$('days').onpointerleave=()=>$('day').textContent='Últimas 17 semanas';
+$('dSub').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const s=S.subs.find(x=>x.id===b.dataset.id);
+  if(b.dataset.a==='pick'){S.cur=s.id;save();draw();$('dSub').close()}
+  else if(b.dataset.a==='ren'){renaming=s.id;drawSubs();$('iSub').focus();$('iSub').select()}
+  else{change(s.old?'Disciplina reaberta.':'Disciplina arquivada. As horas continuam guardadas.',()=>{
+    s.old=!s.old;
+    if(!s.old)S.cur=s.id;else if(S.cur===s.id)S.cur=(S.subs.find(x=>!x.old)||{}).id||null;
+  });renaming=null;drawSubs()}
+});
+$('fSub').onsubmit=e=>{
+  e.preventDefault();const v=$('iSub').value.trim();if(!v)return;
+  if(renaming){S.subs.find(s=>s.id===renaming).name=v;renaming=null;save();draw();drawSubs()}
+  else{const id=uid();S.subs.push({id,name:v});S.cur=id;save();draw();$('dSub').close()}
+};
+$('dList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const s=S.ses.find(x=>x.id===b.dataset.id);
+  if(b.dataset.a==='edit')openAdd(s);
+  else{change('Sessão excluída.',()=>{S.ses=S.ses.filter(x=>x!==s)});drawList()}
+});
+$('fAdd').onsubmit=e=>{
+  e.preventDefault();
+  const h=+$('iH').value,m=+$('iM').value,day=$('iDay').value,secs=(h*60+m)*60;
+  const bad=!day?'Escolha o dia.':day>iso(new Date())?'Esse dia ainda não chegou.':!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||h>23||m>59?'Use até 23 horas e 59 minutos.':!secs?'Informe quanto tempo você estudou.':'';
+  $('err').textContent=bad;if(bad)return;
+  const id=editing;$('dAdd').close();
+  change(id?'Sessão corrigida.':'Tempo lançado: '+fmt(secs),()=>{
+    if(id)Object.assign(S.ses.find(s=>s.id===id),{day,secs});else S.ses.push({id:uid(),sub:S.cur,day,secs});
+  });
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'))}));
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&!e.target.closest('button,input')){e.preventDefault();$('go').click()}});
+setInterval(tick,500);
+draw();
+}
+</script>
+</body>
+</html>
