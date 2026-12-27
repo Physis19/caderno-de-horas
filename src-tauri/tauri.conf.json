@@ -40,6 +40,10 @@
     "license": "MIT",
     "licenseFile": "../LICENSE",
     "copyright": "Copyright (c) 2026 Physis19",
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../LICENCAS-DE-TERCEIROS.txt": "LICENCAS-DE-TERCEIROS.txt"
+    },
     "category": "Education",
     "shortDescription": "Registro offline de horas de estudo",
     "linux": {
