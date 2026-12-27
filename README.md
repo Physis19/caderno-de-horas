@@ -45,6 +45,8 @@ Testes da parte nativa: `cargo test`, dentro de `src-tauri`.
 
 Os instaladores são gerados pelo GitHub Actions. Não distribua os compilados na sua máquina: eles podem conter caminhos com o seu nome de usuário.
 
+Commits e branches seguem Conventional Commits: veja [como contribuir](CONTRIBUTING.md).
+
 ## Licença
 
 Código sob a [licença MIT](LICENSE). A fonte Newsreader usa a [SIL Open Font License 1.1](public/licencas/Newsreader-OFL.txt).
