@@ -44,6 +44,17 @@ const naoTem = async () => {
   throw "Disponível só no app instalado.";
 };
 
+const encerrar = (excluida: boolean) =>
+  mudar((g) => {
+    const a = g.andamento;
+    g.andamento = null;
+    const segundos = a ? Math.floor(total(a) / 1000) : 0;
+    if (!a || segundos < 1) return null;
+    const id = crypto.randomUUID();
+    g.sessoes.push({ id, disciplinaId: a.disciplinaId, dia: a.dia, segundos, excluida });
+    return id;
+  });
+
 export const dadosNavegador: Dados = {
   carregar: async () => estado(ler()),
   criarDisciplina: (nome) =>
@@ -72,16 +83,8 @@ export const dadosNavegador: Dados = {
       g.andamento.desdeMs ??= Date.now();
     }),
   pausar: () => so((g) => void (g.andamento &&= { ...g.andamento, acumuladoMs: total(g.andamento), desdeMs: null })),
-  concluir: () =>
-    mudar((g) => {
-      const a = g.andamento;
-      g.andamento = null;
-      const segundos = a ? Math.floor(total(a) / 1000) : 0;
-      if (!a || segundos < 1) return null;
-      const id = crypto.randomUUID();
-      g.sessoes.push({ id, disciplinaId: a.disciplinaId, dia: a.dia, segundos, excluida: false });
-      return id;
-    }),
+  concluir: () => encerrar(false),
+  descartar: () => encerrar(true),
   reabrir: (id) =>
     so((g) => {
       const s = g.sessoes.find((x) => x.id === id)!;

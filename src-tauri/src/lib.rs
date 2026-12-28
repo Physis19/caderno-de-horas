@@ -136,6 +136,7 @@ pub fn run() {
             comandos::contar,
             comandos::pausar,
             comandos::concluir,
+            comandos::descartar,
             comandos::reabrir,
             comandos::responder_ausencia,
             comandos::definir_limite,

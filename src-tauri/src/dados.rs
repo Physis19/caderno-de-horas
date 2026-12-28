@@ -299,15 +299,25 @@ impl Banco {
     }
     /// Transforma o andamento em sessão. Com menos de um segundo, só descarta.
     pub fn concluir(&mut self, t: i64) -> Res<Option<String>> {
+        self.encerrar(t, false)
+    }
+    /// Encerra sem contar as horas. A sessão fica guardada como excluída, para poder desfazer.
+    pub fn descartar(&mut self, t: i64) -> Res<Option<String>> {
+        self.encerrar(t, true)
+    }
+    fn encerrar(&mut self, t: i64, excluida: bool) -> Res<Option<String>> {
         let Some(a) = self.andamento()? else { return Ok(None) };
         let segundos = a.total_ms(t) / 1000;
         self.transacao(|b| {
             let id = if segundos > 0 { Some(b.inserir_sessao(&a.disciplina_id, &a.dia, segundos)?) } else { None };
+            if let (Some(id), true) = (&id, excluida) {
+                b.excluir_sessao(id, true)?;
+            }
             b.con.execute("DELETE FROM andamento", []).map_err(e)?;
             Ok(id)
         })
     }
-    /// Desfaz a conclusão: a sessão volta a ficar em andamento, em pausa.
+    /// Desfaz a conclusão ou o descarte: a sessão volta a ficar em andamento, em pausa.
     pub fn reabrir(&mut self, id: &str, t: i64) -> Res<()> {
         if self.andamento()?.is_some() {
             return Err("Já existe uma sessão em andamento.".into());
@@ -315,7 +325,7 @@ impl Banco {
         self.transacao(|b| {
             let a = b
                 .con
-                .query_row("SELECT disciplina_id, dia, segundos FROM sessoes WHERE id = ?1 AND excluida = 0", [id], |r| {
+                .query_row("SELECT disciplina_id, dia, segundos FROM sessoes WHERE id = ?1", [id], |r| {
                     Ok(Andamento { disciplina_id: r.get(0)?, dia: r.get(1)?, acumulado_ms: r.get::<_, i64>(2)? * 1000, desde_ms: None })
                 })
                 .map_err(e)?;
@@ -423,6 +433,21 @@ mod testes {
         b.reabrir(&id, 200_000).unwrap();
         assert_eq!(total(&b), 0);
         assert_eq!(b.andamento().unwrap().unwrap().total_ms(999_000), 130_000);
+    }
+
+    #[test]
+    fn descartar_nao_conta_e_pode_ser_desfeito() {
+        let mut b = banco();
+        b.contar(0).unwrap();
+        b.pausar(90_000).unwrap();
+        let id = b.descartar(500_000).unwrap().unwrap();
+        assert!(b.andamento().unwrap().is_none());
+        assert_eq!(total(&b), 0);
+        b.reabrir(&id, 600_000).unwrap();
+        let a = b.andamento().unwrap().unwrap();
+        assert_eq!((a.total_ms(999_000), a.desde_ms), (90_000, None));
+        b.concluir(700_000).unwrap().unwrap();
+        assert_eq!(total(&b), 90);
     }
 
     #[test]

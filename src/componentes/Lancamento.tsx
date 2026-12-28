@@ -2,6 +2,7 @@ import { useState } from "react";
 import { dados, type Sessao } from "../dados";
 import type { Fazer } from "../dados/useCaderno";
 import { duracao, hoje } from "../tempo";
+import { Calendario } from "./Calendario";
 import { Janela } from "./Janela";
 
 type Props = { disciplinaId: string; sessao?: Sessao; fazer: Fazer; aoFechar: () => void };
@@ -16,8 +17,7 @@ export function Lancamento({ disciplinaId, sessao, fazer, aoFechar }: Props) {
   const salvar = async () => {
     const [hh, mm] = [Number(h), Number(m)];
     const inteiro = Number.isInteger(hh) && Number.isInteger(mm) && hh >= 0 && mm >= 0 && hh < 24 && mm < 60;
-    const problema = !dia ? "Escolha o dia."
-      : dia > hoje() ? "Esse dia ainda não chegou."
+    const problema = dia > hoje() ? "Esse dia ainda não chegou."
       : !inteiro ? "Use até 23 horas e 59 minutos."
       : hh + mm === 0 ? "Informe quanto tempo você estudou." : "";
     setErro(problema);
@@ -46,7 +46,7 @@ export function Lancamento({ disciplinaId, sessao, fazer, aoFechar }: Props) {
   return (
     <Janela titulo={sessao ? "Corrigir sessão" : "Lançar tempo"} aoFechar={aoFechar}>
       <form noValidate onSubmit={(e) => { e.preventDefault(); void salvar(); }}>
-        <label>Dia<input type="date" max={hoje()} value={dia} onChange={(e) => setDia(e.target.value)} /></label>
+        <Calendario rotulo="Dia" valor={dia} max={hoje()} aoMudar={setDia} />
         <div className="par">
           <label>Horas<input type="number" min={0} max={23} value={h} onChange={(e) => setH(e.target.value)} autoFocus /></label>
           <label>Minutos<input type="number" min={0} max={59} value={m} onChange={(e) => setM(e.target.value)} /></label>

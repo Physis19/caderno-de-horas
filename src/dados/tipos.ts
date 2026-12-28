@@ -28,6 +28,8 @@ export interface Dados {
   contar(): Promise<Estado>;
   pausar(): Promise<Estado>;
   concluir(): Promise<[string | null, Estado]>;
+  /** Encerra sem contar as horas. Devolve o id para `reabrir` desfazer. */
+  descartar(): Promise<[string | null, Estado]>;
   reabrir(id: string): Promise<Estado>;
   responderAusencia(descontar: boolean): Promise<Estado>;
   definirLimite(minutos: number): Promise<Estado>;
