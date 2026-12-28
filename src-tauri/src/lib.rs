@@ -16,6 +16,7 @@ pub struct Nucleo {
 /// O que o ícone da barra mostra.
 #[derive(Clone, PartialEq)]
 pub struct Quadro {
+    /// Disciplina e segundos contados.
     sessao: Option<(String, i64)>,
     contando: bool,
 }
@@ -47,7 +48,7 @@ impl Nucleo {
         };
         Ok(Quadro {
             contando: a.as_ref().is_some_and(|a| a.desde_ms.is_some()),
-            sessao: a.map(|a| Ok::<_, String>((nome(&a.disciplina_id)?, a.total_ms(agora()) / 60_000))).transpose()?,
+            sessao: a.map(|a| Ok::<_, String>((nome(&a.disciplina_id)?, a.total_ms(agora()) / 1000))).transpose()?,
         })
     }
 }
@@ -62,14 +63,15 @@ pub fn mostrar_janela(app: &AppHandle) {
 
 fn vigiar(app: AppHandle) {
     std::thread::spawn(move || {
+        // uma volta por segundo, para o tempo na barra; o resto não precisa de tanta pressa
         let mut voltas = 0u32;
         loop {
-            let voltou = {
+            let voltou = voltas % 5 == 0 && {
                 let estado = app.state::<Mutex<Nucleo>>();
                 let mut n = estado.lock().unwrap();
                 let t = agora();
                 let voltou = n.observar(t);
-                if voltas % 6 == 0 && n.contando() {
+                if voltas % 30 == 0 && n.contando() {
                     let _ = n.banco.marcar_visto(n.vigia.ausente_desde().unwrap_or(t));
                 }
                 voltou
@@ -81,9 +83,12 @@ fn vigiar(app: AppHandle) {
             if let Ok(q) = comandos::quadro(&app) {
                 bandeja::atualizar(&app, q);
             }
+            // acorda na virada do segundo, para o atraso de cada volta não se acumular
+            std::thread::sleep(Duration::from_millis(1000 - agora().rem_euclid(1000) as u64));
             // logo ao abrir, confere mais rápido se o ícone apareceu na barra
-            std::thread::sleep(Duration::from_secs(if voltas < 5 { 1 } else { 5 }));
-            bandeja::consertar(&app);
+            if voltas < 5 || voltas % 5 == 0 {
+                bandeja::consertar(&app);
+            }
             voltas = voltas.wrapping_add(1);
         }
     });
