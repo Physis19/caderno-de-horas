@@ -11,6 +11,8 @@ Um registro de horas de estudo por disciplina: minimalista, aconchegante e offli
 ## O que faz
 
 - Cronômetro com pausa e total de horas por disciplina
+- Descarte de uma sessão em pausa, com opção de desfazer
+- Quadradinhos com o estudo de cada dia, inclusive de períodos anteriores
 - Lançamento manual e correção de sessões, com opção de desfazer
 - Arquivamento de disciplinas, sem perder as horas
 - Pergunta se deve descontar o tempo quando você sai e esquece o cronômetro ligado
@@ -20,7 +22,7 @@ Um registro de horas de estudo por disciplina: minimalista, aconchegante e offli
 
 Não tem conta, servidor nem telemetria: os dados ficam em um arquivo SQLite no seu computador.
 
-No GNOME, o ícone da barra pode precisar da extensão AppIndicator. A detecção de inatividade no Linux foi feita para X11; em Wayland, só a suspensão do computador é percebida com segurança.
+No GNOME, o ícone da barra pode precisar da extensão AppIndicator, e o tempo ao lado dele só aparece com ela. Com a extensão Unite, o ícone pode aparecer duplicado. A detecção de inatividade no Linux foi feita para X11; em Wayland, só a suspensão do computador é percebida com segurança.
 
 ## Baixar
 
