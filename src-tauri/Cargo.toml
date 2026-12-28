@@ -1,6 +1,6 @@
 [package]
 name = "caderno-de-horas"
-version = "0.1.0"
+version = "0.2.0"
 description = "Registro offline de horas de estudo por disciplina"
 authors = ["Physis19"]
 license = "MIT"
