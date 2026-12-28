@@ -106,6 +106,7 @@ input, select { display: block; width: 100%; min-height: 46px; margin-top: 4px; 
 .recado button { text-decoration: underline; text-underline-offset: 3px; }
 .recado button:hover:enabled { background: rgb(128 128 128 / 0.25); }
 .recado :focus-visible { outline-color: var(--fundo); }
+.dispensar svg { display: block; width: 12px; }
 @media (max-width: 480px) {
   li { flex-wrap: wrap; }
   .nome { flex: 1 0 100%; }

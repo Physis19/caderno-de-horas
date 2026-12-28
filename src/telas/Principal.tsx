@@ -113,6 +113,7 @@ export function Principal() {
             key={estado.ausenciaMs !== null ? "ausencia" : (aberta?.tipo ?? "tela")}
             texto={aviso.texto}
             aoDesfazer={aviso.desfazer && (() => { setAviso(null); void fazer(aviso.desfazer!); })}
+            aoDispensar={() => setAviso(null)}
           />
         )}
       </Saida>
@@ -121,7 +122,7 @@ export function Principal() {
 }
 
 /** Aparece dentro do diálogo aberto, se houver: fora dele, ficaria coberto e sem clique. */
-function Recado({ texto, aoDesfazer }: { texto: string; aoDesfazer?: () => void }) {
+function Recado({ texto, aoDesfazer, aoDispensar }: { texto: string; aoDesfazer?: () => void; aoDispensar: () => void }) {
   const saindo = useSaindo();
   const [alvo, setAlvo] = useState<Element | null>(null);
   useEffect(() => setAlvo(document.querySelector("dialog[open]:not(.saindo)") ?? document.body), []);
@@ -129,6 +130,9 @@ function Recado({ texto, aoDesfazer }: { texto: string; aoDesfazer?: () => void 
     <div className={saindo ? "recado saindo" : "recado"} inert={saindo} role="status">
       <span>{texto}</span>
       {aoDesfazer && <button onClick={aoDesfazer}>Desfazer</button>}
+      <button className="dispensar" onClick={aoDispensar} aria-label="Dispensar aviso">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" /></svg>
+      </button>
     </div>,
     alvo,
   );
