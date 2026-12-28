@@ -26,16 +26,19 @@ fn imagem(acesa: bool) -> Image<'static> {
 }
 
 struct Textos {
+    /// No menu e ao passar o mouse.
     tempo: String,
     botao: &'static str,
+    /// Ao lado do ícone. O Windows não mostra.
     titulo: String,
 }
 
 fn textos(q: &Quadro) -> Textos {
-    let Some((nome, min)) = &q.sessao else {
+    let Some((nome, seg)) = &q.sessao else {
         return Textos { tempo: "Nenhuma sessão em andamento".into(), botao: "Começar a estudar", titulo: String::new() };
     };
-    let titulo = format!("{}h {:02}min", min / 60, min % 60);
+    let (h, min, s) = (seg / 3600, seg / 60 % 60, seg % 60);
+    let titulo = if h > 0 { format!("{h}:{min:02}:{s:02}") } else { format!("{min:02}:{s:02}") };
     let (botao, pausa) = if q.contando { ("Pausar", "") } else { ("Continuar", " (em pausa)") };
     Textos { tempo: format!("{nome}: {titulo}{pausa}"), botao, titulo }
 }
@@ -81,12 +84,20 @@ pub fn atualizar(app: &AppHandle, q: Quadro) {
         }
         std::mem::replace(&mut *ultimo, q.clone())
     };
-    let t = textos(&q);
-    let _ = b.tempo.set_text(&t.tempo);
-    let _ = b.contar.set_text(t.botao);
-    let _ = b.concluir.set_enabled(q.sessao.is_some());
-    let _ = b.icone.set_tooltip(Some(&t.tempo));
-    let _ = b.icone.set_title(Some(&t.titulo));
+    let (antes, t) = (textos(&anterior), textos(&q));
+    if antes.tempo != t.tempo {
+        let _ = b.tempo.set_text(&t.tempo);
+        let _ = b.icone.set_tooltip(Some(&t.tempo));
+    }
+    if antes.botao != t.botao {
+        let _ = b.contar.set_text(t.botao);
+    }
+    if anterior.sessao.is_some() != q.sessao.is_some() {
+        let _ = b.concluir.set_enabled(q.sessao.is_some());
+    }
+    if antes.titulo != t.titulo {
+        let _ = b.icone.set_title(Some(&t.titulo));
+    }
     if anterior.contando != q.contando {
         let _ = b.icone.set_icon(Some(imagem(q.contando)));
     }
@@ -137,4 +148,27 @@ fn invisivel() -> bool {
             xlib::XGetWindowAttributes(d, janela.xid(), &mut a) != 0 && a.map_state != xlib::IsViewable
         }
     })
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    fn em(seg: i64, contando: bool) -> Textos {
+        textos(&Quadro { sessao: Some(("Cálculo".into(), seg)), contando })
+    }
+
+    #[test]
+    fn titulo_e_menu_mostram_segundos() {
+        assert_eq!(em(7, true).titulo, "00:07");
+        assert_eq!(em(3599, true).titulo, "59:59");
+        assert_eq!(em(3661, true).titulo, "1:01:01");
+        assert_eq!(em(3661, true).tempo, "Cálculo: 1:01:01");
+        assert_eq!(em(60, false).tempo, "Cálculo: 01:00 (em pausa)");
+    }
+
+    #[test]
+    fn sem_sessao_nao_ha_titulo() {
+        assert_eq!(textos(&Quadro { sessao: None, contando: false }).titulo, "");
+    }
 }
