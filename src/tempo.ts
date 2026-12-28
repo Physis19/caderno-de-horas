@@ -22,5 +22,7 @@ export const horasMinutos = (segundos: number) => {
 };
 export const diaPorExtenso = (dia: string) =>
   new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+export const mesPorExtenso = (dia: string) =>
+  new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 export const diaCurto = (dia: string) =>
   new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });
