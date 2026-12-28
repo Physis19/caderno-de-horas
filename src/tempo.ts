@@ -24,5 +24,11 @@ export const diaPorExtenso = (dia: string) =>
   new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 export const mesPorExtenso = (dia: string) =>
   new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+/** Meses de um período: "abr. a ago. de 2026". */
+export function intervalo(de: string, ate: string) {
+  const mes = (dia: string) => new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { month: "short" });
+  const [anoDe, anoAte] = [de.slice(0, 4), ate.slice(0, 4)];
+  return `${mes(de)}${anoDe === anoAte ? "" : ` de ${anoDe}`} a ${mes(ate)} de ${anoAte}`;
+}
 export const diaCurto = (dia: string) =>
   new Date(`${dia}T12:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" });

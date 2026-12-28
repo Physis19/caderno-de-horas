@@ -85,7 +85,7 @@ export function Principal() {
         </div>
       </main>
       <footer>
-        <Quadradinhos sessoes={sessoes} />
+        <Quadradinhos key={atual} sessoes={sessoes} />
         <div className="linha">
           <button disabled={!disciplina} onClick={() => setAberta({ tipo: "lancar" })}>Lançar tempo</button>
           <button disabled={!disciplina} onClick={() => setAberta({ tipo: "sessoes" })}>Ver sessões</button>
