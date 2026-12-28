@@ -114,6 +114,10 @@ pub fn concluir(app: AppHandle) -> Res<(Option<String>, Tudo)> {
     mudar(&app, concluir_em)
 }
 #[tauri::command]
+pub fn descartar(app: AppHandle) -> Res<(Option<String>, Tudo)> {
+    mudar(&app, |n| n.banco.descartar(agora()))
+}
+#[tauri::command]
 pub fn reabrir(app: AppHandle, id: String) -> Res<Tudo> {
     Ok(mudar(&app, |n| n.banco.reabrir(&id, agora()))?.1)
 }

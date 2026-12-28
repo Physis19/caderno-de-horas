@@ -15,6 +15,7 @@ export const dadosTauri: Dados = {
   contar: () => invoke("contar"),
   pausar: () => invoke("pausar"),
   concluir: () => invoke("concluir"),
+  descartar: () => invoke("descartar"),
   reabrir: (id) => invoke("reabrir", { id }),
   responderAusencia: (descontar) => invoke("responder_ausencia", { descontar }),
   definirLimite: (minutos) => invoke("definir_limite", { minutos }),
